@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        spring-boot-starter-parent gives us:
+        - Sensible default versions for hundreds of libraries (no version conflicts)
+        - The Maven plugin to package our app as a runnable JAR
+        - All the Spring Boot magic
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- This is your app's identity in the Java ecosystem -->
+    <groupId>com.ledgeriq</groupId>
+    <artifactId>ledgeriq</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>LedgerIQ</name>
+    <description>Banking Transaction Analyzer</description>
+
+    <properties>
+        <!-- We target Java 21 (LTS). Java 25 is backwards compatible so this works fine. -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ═══════════════════════════════════════════════════════
+             CORE SPRING BOOT
+             ═══════════════════════════════════════════════════════ -->
+
+        <!--
+            spring-boot-starter-web gives us:
+            - Embedded Tomcat server (no separate server install needed)
+            - Spring MVC (the @RestController, @GetMapping, etc. annotations)
+            - Jackson (automatic Java object <-> JSON conversion)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            spring-boot-starter-security gives us:
+            - Spring Security (authentication + authorization framework)
+            - By default, it locks down EVERY endpoint — we configure exceptions in SecurityConfig.java
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!--
+            spring-boot-starter-data-jpa gives us:
+            - JPA (Java Persistence API) — the standard for database access in Java
+            - Hibernate (the JPA implementation that actually talks to PostgreSQL)
+            - Spring Data — lets us write Repository interfaces with zero SQL boilerplate
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+            spring-boot-starter-validation gives us:
+            - Bean Validation (JSR-380)
+            - Annotations like @NotNull, @Email, @Size on DTO fields
+            - Automatic HTTP 400 response when validation fails
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+            spring-boot-starter-websocket gives us:
+            - STOMP protocol over WebSocket
+            - Real-time push from server to browser
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════
+             DATABASE
+             ═══════════════════════════════════════════════════════ -->
+
+        <!-- PostgreSQL JDBC driver — the bridge between JPA/Hibernate and the actual database -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════
+             JWT (JSON Web Tokens)
+             ═══════════════════════════════════════════════════════ -->
+
+        <!--
+            jjwt-api — the JWT library interface (the API we write against)
+            jjwt-impl — the actual implementation (loaded at runtime)
+            jjwt-jackson — uses Jackson to parse JWT JSON payloads
+            All three are required together.
+        -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.12.6</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════
+             PLAID
+             ═══════════════════════════════════════════════════════ -->
+
+        <!-- Official Plaid Java SDK — wraps all Plaid API calls -->
+        <dependency>
+            <groupId>com.plaid</groupId>
+            <artifactId>plaid-java</artifactId>
+            <version>28.3.0</version>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════
+             UTILITIES
+             ═══════════════════════════════════════════════════════ -->
+
+        <!--
+            Lombok — eliminates boilerplate Java code.
+            Instead of writing 50 lines of getters/setters/constructors,
+            you just annotate the class with @Data and Lombok generates it at compile time.
+            This is very common in Spring Boot projects.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- dotenv — loads variables from your .env file into the app automatically -->
+        <dependency>
+            <groupId>me.paulschwarz</groupId>
+            <artifactId>spring-dotenv</artifactId>
+            <version>4.0.0</version>
+        </dependency>
+
+        <!-- ═══════════════════════════════════════════════════════
+             TESTING
+             ═══════════════════════════════════════════════════════ -->
+
+        <!--
+            spring-boot-starter-test gives us:
+            - JUnit 5 (test runner)
+            - Mockito (mocking framework — fake objects for unit tests)
+            - AssertJ (fluent assertions)
+            - Spring Test (loading the app context in tests)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Security's test helpers — lets us fake a logged-in user in tests -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                This plugin packages everything into a single "fat JAR" —
+                a self-contained executable file that includes Tomcat, your code,
+                and all libraries. This is what Render runs in production.
+                Command: mvn clean package  →  produces target/ledgeriq-0.0.1-SNAPSHOT.jar
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
