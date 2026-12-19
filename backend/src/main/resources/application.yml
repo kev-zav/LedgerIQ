@@ -1,0 +1,48 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: ledgeriq
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ledgeriq}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    format:
+      date: iso
+      date-time: iso
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+ledgeriq:
+  timezone: ${APP_TIMEZONE:America/Chicago}
+  # base64-encoded 32-byte keys. Generate with: openssl rand -base64 32
+  jwt-secret: ${JWT_SECRET:}
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY:}
+  jwt-ttl-hours: ${JWT_TTL_HOURS:12}
+  # Comma-separated list of front-end origins allowed to call the API.
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+plaid:
+  client-id: ${PLAID_CLIENT_ID:}
+  secret: ${PLAID_SECRET:}
+  # sandbox | production
+  env: ${PLAID_ENV:sandbox}
+  # Public URL of /api/plaid/webhook, e.g. https://ledgeriq-api.onrender.com/api/plaid/webhook
+  webhook-url: ${PLAID_WEBHOOK_URL:}
+  # Needed for OAuth banks (Chase, Capital One, Citi...) in production: https://<your-frontend>/oauth
+  redirect-uri: ${PLAID_REDIRECT_URI:}
+
+logging:
+  level:
+    com.ledgeriq: INFO

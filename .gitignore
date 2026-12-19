@@ -1,20 +1,15 @@
-# ── Backend ──────────────────────────────────────
+# secrets
+.env
+.env.*
+!.env.example
+
+# build output
 backend/target/
-backend/.env
-backend/*.jar
-backend/.mvn/
+web/dist/
+web/node_modules/
 
-# ── Frontend ─────────────────────────────────────
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-
-# ── IDE ──────────────────────────────────────────
+# editors / OS
 .idea/
-*.iml
 .vscode/
-*.class
-
-# ── OS ───────────────────────────────────────────
+*.iml
 .DS_Store
-Thumbs.db
