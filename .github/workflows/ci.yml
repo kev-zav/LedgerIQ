@@ -11,14 +11,34 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ledgeriq
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B package
+      - name: Build and unit tests
+        run: mvn -B package
+      - name: Start the app against Postgres and run the smoke test
+        env:
+          DB_HOST: localhost
+          DB_PASSWORD: postgres
+          CORS_ORIGINS: http://localhost:5173
+        run: |
+          export JWT_SECRET=$(openssl rand -base64 32) TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
+          java -jar target/ledgeriq.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/api/health && break; sleep 2; done
+          ./scripts/smoke.sh || (echo "--- app log ---"; tail -100 app.log; exit 1)
 
   web:
     runs-on: ubuntu-latest
@@ -26,8 +46,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
